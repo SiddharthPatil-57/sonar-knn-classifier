@@ -8,25 +8,25 @@ The project follows a complete machine learning workflow, including exploratory 
 
 ## 📌 Project Overview
 
-Sonar signal classification is a binary classification problem where numerical measurements obtained from sonar signals are used to distinguish between different types of detected objects.
+Sonar signal classification is a **binary classification problem** where numerical measurements obtained from sonar signals are used to distinguish between mines and rocks.
 
 In this project, **K-Nearest Neighbors (KNN)** is used to classify sonar signals into two classes:
 
 - **M — Mine**
 - **R — Rock**
 
-The project focuses not only on training a KNN model, but also on understanding the data, applying appropriate preprocessing, scaling the features, selecting the optimal value of `K`, and evaluating the final model on unseen test data.
+The project focuses not only on training a KNN classifier, but also on understanding the dataset, applying appropriate preprocessing, scaling the features, selecting a suitable value of `K`, and evaluating the final model on unseen test data.
 
 ---
 
 ## 🎯 Problem Statement
 
-The objective of this project is to build a machine learning classification model capable of distinguishing between sonar signals corresponding to **mines and rocks**.
+The objective of this project is to build a machine learning classification model capable of distinguishing sonar signals corresponding to **mines and rocks**.
 
 The target variable is a binary categorical label:
 
 | Label | Meaning |
-|------|---------|
+|-------|---------|
 | M | Mine |
 | R | Rock |
 
@@ -38,7 +38,7 @@ Therefore, this project is a **binary classification problem**.
 
 The dataset contains numerical sonar signal measurements represented by **60 frequency-based features**.
 
-The feature columns are named:
+The feature columns are:
 
 ```text
 Freq_1, Freq_2, Freq_3, ..., Freq_60
@@ -50,9 +50,9 @@ The target column is:
 Label
 ```
 
-Each observation contains 60 numerical input features and one target label representing either a Mine (`M`) or Rock (`R`).
+Each observation contains **60 numerical input features** and one target label representing either a Mine (`M`) or Rock (`R`).
 
-> **Note:** The original dataset is not included in this repository. The notebook currently loads the dataset from the local environment used during development. To reproduce the project, the dataset should be available locally and the dataset path in the notebook should be updated accordingly.
+> **Note:** The original dataset is not included in this repository. The notebook currently loads the dataset from the local development environment used during development. To reproduce the project, the dataset should be available locally and the dataset path in the notebook should be updated accordingly.
 
 ---
 
@@ -65,12 +65,12 @@ The project follows a structured machine learning workflow:
 3. Exploratory Data Analysis (EDA)
 4. Feature-target separation
 5. Train-test split
-6. Feature scaling using StandardScaler
+6. Feature scaling using `StandardScaler`
 7. Pipeline construction
 8. KNN model creation
-9. Hyperparameter tuning using GridSearchCV
+9. Hyperparameter tuning using `GridSearchCV`
 10. 5-fold cross-validation
-11. Evaluation on the test dataset
+11. Model evaluation
 12. Confusion matrix analysis
 13. Saving the final trained model using Joblib
 
@@ -78,57 +78,42 @@ The project follows a structured machine learning workflow:
 
 ## 📊 Exploratory Data Analysis
 
-Exploratory Data Analysis was performed to understand the structure and characteristics of the sonar dataset before model training.
+Exploratory Data Analysis was performed to understand the dataset and examine the characteristics of the sonar signal measurements.
 
 The analysis included:
 
-- Inspecting the dataset
-- Understanding feature distributions
-- Examining relationships between features
-- Analyzing the target variable
-- Studying correlations between numerical features
-- Visualizing patterns within the data
+- Dataset structure and information
+- Feature analysis
+- Target variable analysis
+- Distribution analysis
+- Correlation analysis
+- Visualization of relevant patterns
 
-EDA helped establish a better understanding of the dataset before applying machine learning techniques.
+EDA helped provide a better understanding of the dataset before applying preprocessing and training the machine learning model.
 
 ---
 
 ## ⚙️ Data Preprocessing
 
-The dataset was prepared before training the KNN classifier.
+The dataset was prepared for machine learning before model training.
 
 The preprocessing workflow included:
 
-- Separating the input features from the target variable
+- Separating input features (`X`) and target variable (`y`)
 - Splitting the dataset into training and testing sets
-- Standardizing the numerical features
-- Building a preprocessing and model Pipeline
+- Standardizing the numerical features using `StandardScaler`
 
-The dataset was divided using:
-
-```text
-Training data: 90%
-Testing data: 10%
-Random state: 42
-```
-
-Feature scaling is particularly important for KNN because the algorithm relies on distance calculations between observations. Standardization ensures that features with different numerical scales do not disproportionately influence those distance calculations.
+Feature scaling is particularly important for KNN because the algorithm relies on distance calculations. Standardization prevents features with larger numerical ranges from disproportionately influencing the distance between observations.
 
 ---
 
-## 🔄 Pipeline
+## 🔄 Train-Test Split
 
-A Scikit-learn `Pipeline` was used to combine feature scaling and the KNN classifier into a single workflow.
+The dataset was divided into training and testing subsets using `train_test_split`.
 
-The Pipeline consists of:
+The test set was kept separate from model training and hyperparameter tuning so that the final model could be evaluated on unseen data.
 
-```text
-StandardScaler
-      ↓
-KNeighborsClassifier
-```
-
-This approach keeps preprocessing and model training connected and ensures that the same transformation workflow is used during model fitting and prediction.
+The held-out test set contained **21 samples**.
 
 ---
 
@@ -136,69 +121,97 @@ This approach keeps preprocessing and model training connected and ensures that 
 
 ### K-Nearest Neighbors (KNN)
 
-The primary classification algorithm used in this project is **K-Nearest Neighbors (KNN)**.
+K-Nearest Neighbors is a supervised machine learning algorithm that classifies a new observation based on the classes of its nearest neighboring observations.
 
-KNN classifies an observation based on the classes of its nearest neighboring observations in the feature space.
+For a new observation, KNN:
 
-The most important hyperparameter explored in this project was:
+1. Calculates the distance between the new observation and training observations.
+2. Identifies the nearest `K` observations.
+3. Examines their class labels.
+4. Assigns the class based on the majority vote of the nearest neighbors.
+
+In this project, KNN is used to classify sonar signals as either **Mine** or **Rock**.
+
+---
+
+## 🔗 Pipeline-Based Model Construction
+
+A Scikit-learn `Pipeline` was used to combine feature scaling and KNN classification into a single machine learning workflow.
+
+The pipeline consists of:
 
 ```text
-n_neighbors (K)
+StandardScaler
+      ↓
+KNeighborsClassifier
 ```
 
-Different values of `K` can significantly affect the model's classification performance, so hyperparameter tuning was performed to identify a suitable value.
+This approach ensures that preprocessing and model training are handled consistently during cross-validation, testing, and future predictions.
+
+It also helps prevent data leakage by ensuring that scaling is performed appropriately within the cross-validation process.
 
 ---
 
 ## 🔧 Hyperparameter Tuning
 
-`GridSearchCV` was used to determine the best value of `K`.
+`GridSearchCV` was used to identify the best value of `K` for the KNN classifier.
 
-The search evaluated:
+The hyperparameter explicitly explored was:
 
-```text
-K = 1 to 29
-```
+- `n_neighbors`
 
-using:
+The notebook evaluated values of `K` from **1 to 29**.
 
-```text
-5-fold cross-validation
-```
-
-and:
+The GridSearchCV configuration used:
 
 ```text
+Cross-validation: 5-fold
 Scoring metric: Accuracy
+Hyperparameter: n_neighbors
+Search range: 1 to 29
 ```
 
-The GridSearchCV configuration was applied directly to the complete Pipeline containing `StandardScaler` and `KNeighborsClassifier`.
+### Best KNN Configuration
 
-This allowed the scaling and KNN classification steps to be evaluated together during cross-validation.
+The GridSearchCV results identified the following best configuration:
+
+```text
+Best Parameters:
+
+n_neighbors = 1
+```
+
+The final model therefore used **K = 1** as the selected number of neighbors.
+
+The `weights` and `metric` parameters were not included in the GridSearchCV parameter grid and therefore were not independently tuned in this project.
 
 ---
 
-## 🏆 Best Model Configuration
+## 📈 Cross-Validation Performance
 
-The hyperparameter search selected:
+The KNN model was evaluated using **5-fold cross-validation** during hyperparameter tuning.
 
-```text
-Best K (n_neighbors): 1
-```
+For each candidate value of `K`, GridSearchCV calculated the mean test accuracy.
 
-The corresponding mean cross-validation accuracy was approximately:
+The best-performing configuration achieved a mean cross-validation accuracy of approximately **84.57%** with:
 
 ```text
-84.54%
+K = 1
 ```
 
-The final saved model is the fitted GridSearchCV model containing the preprocessing Pipeline and optimized KNN classifier.
+The notebook also includes a visualization of:
+
+**K Value vs Mean Test Score**
+
+This plot shows how the model's cross-validation performance changes as the number of neighbors increases.
+
+The final value of `K` was selected based on the GridSearchCV results.
 
 ---
 
-## 📈 Model Evaluation
+## 📉 Model Evaluation
 
-The final model was evaluated on the held-out test dataset.
+The final KNN classifier was evaluated on the held-out test dataset.
 
 The evaluation included:
 
@@ -208,21 +221,23 @@ The evaluation included:
 - F1-score
 - Confusion Matrix
 
-These metrics provide a more complete view of the classifier's performance than accuracy alone.
+These metrics provide a more complete understanding of the classifier's performance than accuracy alone.
 
 ---
 
 ## 📌 Results
 
+The final KNN classifier achieved **90% accuracy** on the held-out test set.
+
 ### Classification Report
 
 | Class | Precision | Recall | F1-Score | Support |
-|------|----------:|-------:|---------:|--------:|
+|-------|----------:|-------:|---------:|--------:|
 | **M — Mine** | 0.92 | 0.92 | 0.92 | 13 |
 | **R — Rock** | 0.88 | 0.88 | 0.88 | 8 |
 | **Accuracy** | — | — | **0.90** | **21** |
-| **Macro Average** | 0.90 | 0.90 | 0.90 | 21 |
-| **Weighted Average** | 0.90 | 0.90 | 0.90 | 21 |
+| **Macro Average** | **0.90** | **0.90** | **0.90** | **21** |
+| **Weighted Average** | **0.90** | **0.90** | **0.90** | **21** |
 
 ### Performance Summary
 
@@ -234,31 +249,33 @@ These metrics provide a more complete view of the classifier's performance than 
 - **Recall — Rock:** 88%
 - **F1-Score — Rock:** 88%
 
-The final model achieved an overall **90% accuracy** on the held-out test set.
+The final KNN classifier achieved **90% accuracy** on the held-out test set.
 
-For the Mine class, the model achieved a **92% recall**, correctly identifying 92% of the actual Mine samples in the test set.
+For the **Mine** class, the model achieved **92% recall**, correctly identifying **12 out of 13** actual Mine samples.
 
-For the Rock class, the model achieved an **88% recall**, correctly identifying 88% of the actual Rock samples in the test set.
+For the **Rock** class, the model achieved **88% recall**, correctly identifying **7 out of 8** actual Rock samples.
+
+The results indicate balanced classification performance across both classes, with only **two misclassifications** in the 21-sample test set.
 
 ---
 
-## 🔲 Confusion Matrix
+## 🟪 Confusion Matrix
 
 The confusion matrix obtained from the test predictions was:
 
 ```text
-[[12,  1],
- [ 1,  7]]
+[[12, 1],
+ [ 1, 7]]
 ```
 
 This indicates:
 
-- 12 Mine samples were correctly classified.
-- 1 Mine sample was classified as Rock.
-- 1 Rock sample was classified as Mine.
-- 7 Rock samples were correctly classified.
+- **12 Mine samples** were correctly classified.
+- **1 Mine sample** was classified as Rock.
+- **1 Rock sample** was classified as Mine.
+- **7 Rock samples** were correctly classified.
 
-The confusion matrix provides a direct view of the model's correct and incorrect classifications.
+The confusion matrix provides a direct view of the model's correct and incorrect classifications across both classes.
 
 ---
 
@@ -272,17 +289,17 @@ The saved model file is:
 Sonar_Mine_Prediction_Model.joblib
 ```
 
-The saved artifact contains the trained GridSearchCV model, including the preprocessing Pipeline and KNN classifier.
+The saved artifact contains the trained GridSearchCV model and its Pipeline, allowing the trained machine learning workflow to be loaded later without retraining from scratch.
 
-This allows the trained model to be loaded later without repeating the complete training process.
+The Pipeline consists of:
 
-Example:
-
-```python
-from joblib import load
-
-loaded_model = load("Sonar_Mine_Prediction_Model.joblib")
+```text
+StandardScaler
+      ↓
+KNeighborsClassifier
 ```
+
+This allows feature scaling and KNN classification to remain part of the same saved workflow.
 
 ---
 
@@ -291,20 +308,15 @@ loaded_model = load("Sonar_Mine_Prediction_Model.joblib")
 ```text
 sonar-knn-classifier/
 │
-├── KNN Project.ipynb
+├── Sonar_KNN_Classifier.ipynb
 ├── Sonar_Mine_Prediction_Model.joblib
-├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-If evaluation plots are added later, the structure can be extended with an `images/` directory.
-
 ---
 
-## 🛠️ Technologies & Libraries
-
-The project was developed using:
+## 🛠️ Technologies Used
 
 - **Python**
 - **NumPy**
@@ -314,16 +326,6 @@ The project was developed using:
 - **Scikit-learn**
 - **Joblib**
 - **Jupyter Notebook**
-
-### Main Scikit-learn Components
-
-- `train_test_split`
-- `StandardScaler`
-- `KNeighborsClassifier`
-- `Pipeline`
-- `GridSearchCV`
-- `classification_report`
-- `confusion_matrix`
 
 ---
 
@@ -344,7 +346,7 @@ cd sonar-knn-classifier
 ### 3. Install the required dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install numpy pandas matplotlib seaborn scikit-learn joblib jupyter
 ```
 
 ### 4. Launch Jupyter Notebook
@@ -358,20 +360,18 @@ jupyter notebook
 Open:
 
 ```text
-KNN Project.ipynb
+Sonar_KNN_Classifier.ipynb
 ```
 
-### 6. Provide the dataset
+Make sure the dataset is available locally and update the dataset path in the notebook if required.
 
-Make sure the sonar dataset is available locally.
-
-The notebook currently contains a local dataset path, so update that path according to your local environment before running the notebook from the beginning.
+Run the notebook cells to reproduce the data analysis, preprocessing, hyperparameter tuning, model evaluation, and model serialization workflow.
 
 ---
 
 ## 🔍 Key Learnings
 
-Through this project, I worked with several important machine learning concepts:
+Through this project, I worked with several important machine learning concepts, including:
 
 - Exploratory Data Analysis
 - Binary classification
@@ -384,23 +384,19 @@ Through this project, I worked with several important machine learning concepts:
 - Scikit-learn Pipelines
 - Hyperparameter tuning
 - GridSearchCV
-- Cross-validation
-- Model evaluation
-- Classification reports
-- Confusion matrices
+- 5-fold cross-validation
+- Model selection
+- Classification metrics
+- Confusion Matrix
 - Model serialization using Joblib
 
 ---
 
-## 💡 Why Feature Scaling Matters for KNN
+## 💡 Why KNN?
 
-KNN is a distance-based algorithm.
+KNN was selected for this project because it is an intuitive distance-based classification algorithm that can classify observations based on the similarity of their feature values to nearby training observations.
 
-Because the algorithm determines neighboring observations using distances in feature space, differences in feature scales can affect which observations are considered neighbors.
-
-For this reason, the project applies `StandardScaler` before the KNN classifier through a Scikit-learn Pipeline.
-
-This makes the preprocessing workflow consistent during both training and prediction.
+Since KNN is sensitive to feature scale and the choice of `K`, feature standardization and hyperparameter tuning were important parts of the modeling process.
 
 ---
 
@@ -408,32 +404,21 @@ This makes the preprocessing workflow consistent during both training and predic
 
 Possible improvements to this project include:
 
-- Comparing KNN with Logistic Regression, SVM, Random Forest, and other classifiers
-- Evaluating additional KNN hyperparameters such as distance metrics and weighting strategies
-- Performing more extensive cross-validation
-- Adding ROC-AUC and Precision-Recall analysis
-- Adding model comparison visualizations
-- Creating a reusable prediction script
+- Comparing KNN with Logistic Regression, SVM, Random Forest, and other classification algorithms
+- Performing broader hyperparameter tuning
+- Evaluating different distance metrics
+- Performing feature selection or dimensionality reduction
+- Testing the model on additional unseen data
 - Building an interactive prediction interface
 - Deploying the trained model as an API or web application
 
 ---
 
-## ⚠️ Limitations
+## ⚠️ Disclaimer
 
-The reported performance is based on a single train-test split used in this project.
+This project is developed for **educational and machine learning practice purposes**.
 
-Therefore, the reported **90% test accuracy** should not be interpreted as a universal performance measure for sonar classification.
-
-The dataset is also not included in this repository, so the notebook requires the dataset to be available separately for complete reproduction.
-
----
-
-## 📚 Disclaimer
-
-This project was developed for **educational and machine learning practice purposes**.
-
-The model demonstrates the application of KNN classification to sonar signal data and should not be interpreted as a production-ready detection system.
+The model is intended to demonstrate a machine learning classification workflow and should not be interpreted as a production-grade sonar detection system without further validation, testing, and domain-specific evaluation.
 
 ---
 
@@ -443,9 +428,12 @@ The model demonstrates the application of KNN classification to sonar signal dat
 
 B.Tech — Artificial Intelligence & Data Science
 
-GitHub:  
-https://github.com/SiddharthPatil-57
+GitHub: [SiddharthPatil-57](https://github.com/SiddharthPatil-57)
 
 ---
 
-⭐ If you found this project useful, feel free to explore the repository and the accompanying notebook.
+## ⭐ Project Summary
+
+This project demonstrates an end-to-end implementation of **K-Nearest Neighbors for binary sonar signal classification**, with emphasis on proper preprocessing, Pipeline-based model construction, hyperparameter tuning, cross-validation, and evaluation on unseen test data.
+
+The final model achieved **90% test accuracy**, with balanced classification performance across the Mine and Rock classes.
